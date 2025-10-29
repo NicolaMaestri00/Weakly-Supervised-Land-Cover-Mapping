@@ -1,0 +1,4 @@
+log_dir: /home/nicolamaestri/code/nicola-maestri-msc2025/scripts/exp_0/logs/
+log_level: info
+experiment_name: EXP_0_21KUQ
+run_name: 21KUQ_baseline_coarse
