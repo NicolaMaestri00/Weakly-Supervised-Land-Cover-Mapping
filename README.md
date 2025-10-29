@@ -1,1 +1,1 @@
-# High-Resolution-Land-Cover-Mapping
+# 🗺️ High Resolution Land Cover Mapping
