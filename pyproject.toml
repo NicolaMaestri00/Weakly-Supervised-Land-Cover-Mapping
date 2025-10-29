@@ -6,11 +6,11 @@ requires = [
 
 [project]
 requires-python = ">= 3.10.12"
-name = "nm_thesis_hrlc"
+name = "hrlc_thesis"
 version = "0.1.0"
 readme = "README.md"
-license = { text = "nm_thesis_hrlc © 2025 by RSLab@DISI, UniTrento (Italy) is licensed under CC BY 4.0" }
-description = "Code package for the nm_thesis_hrlc"
+license = { text = "hrlc_thesis © 2025 by RSLab@DISI, UniTrento (Italy) is licensed under CC BY 4.0" }
+description = "Code package for the hrlc_thesis"
 authors = [
     { name = "Nicola Maestri", email = "nicola.maestri@studenti.unitn.it" }
 ]

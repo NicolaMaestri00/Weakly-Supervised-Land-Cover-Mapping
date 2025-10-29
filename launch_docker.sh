@@ -8,7 +8,7 @@ fi                          #
 mkdir -p $basedir/$USER/tmp #
 # NOTE: DO NOT CHANGE THE CODE ABOVE #
 
-project_name=nm_thesis_hrlc
+project_name=hrlc_thesis
 
 docker build --build-arg="USERID=$(id -u)" \
     --build-arg="GROUPID=$(id -g)" \
