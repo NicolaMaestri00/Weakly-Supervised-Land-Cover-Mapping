@@ -1,0 +1,16 @@
+__pycache__
+
+# Distribution / packaging 
+*.egg-info/
+
+# Logs
+*.pbs.o
+*.log
+logs/
+
+# PyTorch Lightning
+lightning_logs/
+mlruns/
+wandb/
+checkpoints/
+*.ckpt
