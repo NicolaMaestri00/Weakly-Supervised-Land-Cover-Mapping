@@ -33,7 +33,7 @@ def get_parser(description: str) -> argparse.ArgumentParser:
     return parser
 
 
-def main_wrapper(description: str, main_fn: typing.Callable):
+def main_minimal_wrapper(description: str, main_fn: typing.Callable):
     """Minimal wrapper for the main function that handles configuration loading."""
 
     # Loading configuration file
@@ -47,7 +47,7 @@ def main_wrapper(description: str, main_fn: typing.Callable):
     main_fn(**config)
 
 
-def logged_main(description: str, main_fn: typing.Callable):
+def main_wrapper(description: str, main_fn: typing.Callable):
     """Wrapper for the main function that handles logging and configuration loading."""
 
     start_time = datetime.datetime.now()
