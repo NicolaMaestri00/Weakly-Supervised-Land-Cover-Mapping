@@ -1,4 +1,4 @@
-log_dir: /home/nicolamaestri/code/nicola-maestri-msc2025/scripts/exp_0/logs/
+log_dir: /home/nicolamaestri/code/thesis_github/scripts/exp_0/logs/
 log_level: info
 experiment_name: 21KUQ_Esperimento_0
 run_name: 21KUQ_sahc
@@ -46,27 +46,10 @@ model:
     # norm_layer: torch.nn.LayerNorm
 
 trainer:
-  target_metric: val_fine_f1
+  target_metric: val_hrlc_fine_f1
   mode: max
   ray_epochs: 12
   final_epochs: 50
 
 mlflow_config:
   mlflow_auth_path: /home/nicolamaestri/mlflow_authentication.yaml
-
-ray_config:
-  use_ray: False
-  startup_trials: 8
-  mode: max
-  search_space: 
-    lr:
-      type: loguniform
-      min: 1e-5
-      max: 1e-1
-    weight_decay:
-      type: loguniform
-      min: 1e-6
-      max: 1e-2
-  experiment_name: 21KUQ_baseline_consensus
-  metric_col: [train_loss, train_acc, val_loss, val_acc]
-  tune_trials: 20
