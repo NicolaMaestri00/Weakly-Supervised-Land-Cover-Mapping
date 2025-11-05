@@ -14,6 +14,7 @@ from ray.tune.integration.pytorch_lightning import TuneReportCheckpointCallback
 import datasets
 
 import models
+
 # import ray_tuning
 import scripting
 import utils
@@ -50,14 +51,6 @@ def exp_0_train(
     logging.info("=" * 60)
     logging.info("MODEL SETUP")
     logging.info("=" * 60)
-
-    if "lr" in kwargs:
-        kwargs["model"]["lr"] = kwargs["lr"]
-        kwargs["model"]["weight_decay"] = kwargs["weight_decay"]
-        logging.info(f"Learning rate set to {kwargs['lr']}.")
-        logging.info(f"Weight decay set to {kwargs['weight_decay']}.")
-    else:
-        logging.info("Learning rate and weight decay set to default values.")
 
     model_kwargs = kwargs["model"]
     model = models.Exp_0_Model(
