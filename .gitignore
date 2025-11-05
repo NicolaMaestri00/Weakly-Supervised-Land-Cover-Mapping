@@ -14,3 +14,7 @@ mlruns/
 wandb/
 checkpoints/
 *.ckpt
+
+# Temporary files
+tmp/
+images/
