@@ -154,8 +154,8 @@ class WeakSupervision_DS(Dataset):
             "wc_coarse": wc_coarse,
             "wc_inter": wc_inter,
             "wc_fine": wc_fine,
-            "bm_fine": bm_fine,
             "bm_coarse": bm_coarse,
+            "bm_fine": bm_fine,
             "osm": osm_tensor,
             "canopy": canopy_tensor,
         }

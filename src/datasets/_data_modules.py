@@ -70,7 +70,7 @@ class WeakSupervision_DM(pl.LightningDataModule):
         """Set attributes for the dataset:
         - Load ground truth labels from all sources (HRLC, WorldCover, BioMass, OSM, Canopy Height)
         - Load hrlc legend (mappers, class names, number of classes)
-        - Create transition matrices between macro, inter and micro classes
+        - Create transition matrices between coarse, inter and fine classes
         """
 
         # Load ground truth labels from all sources
@@ -88,28 +88,28 @@ class WeakSupervision_DM(pl.LightningDataModule):
         self.hrlc_n_classes = hrlc_n_classes
         self.hrlc_df = new_df
         self.hrlc_mapper_fine = {
-            micro: int(new_df[new_df["original"] == micro]["LEVEL_3"].iloc[0])
-            for micro in new_df["original"]
+            fine: int(new_df[new_df["original"] == fine]["LEVEL_3"].iloc[0])
+            for fine in new_df["original"]
         }
         self.hrlc_mapper_inter = {
             inter: int(new_df[new_df["original"] == inter]["LEVEL_2"].iloc[0])
             for inter in new_df["original"]
         }
         self.hrlc_mapper_coarse = {
-            macro: int(new_df[new_df["original"] == macro]["LEVEL_1"].iloc[0])
-            for macro in new_df["original"]
+            coarse: int(new_df[new_df["original"] == coarse]["LEVEL_1"].iloc[0])
+            for coarse in new_df["original"]
         }
 
         # Load WorldCover legend (mappers, class names, number of classes)
         self.wc_class_names = {
-            'coarse_wc': np.array(["Woody vegetated areas", "Herbaceous vegetated areas", "Non vegetated"], dtype=object),
-            'inter_wc': np.array(["Tree cover broadleaf ", "Shrubs", "Semi-natural vegetated areas", "Managed vegetated areas", "Terrestrial non-vegetated", "Open water"], dtype=object),
-            'fine_wc': np.array(["Tree cover", "Shrubland", "Grassland", "Herbaceous wetland", "Cropland", "Built-up", "Bare areas", "Permanent water bodies"], dtype=object),
+            'coarse': np.array(["Woody vegetated areas", "Herbaceous vegetated areas", "Non vegetated"], dtype=object),
+            'inter': np.array(["Tree cover broadleaf ", "Shrubs", "Semi-natural vegetated areas", "Managed vegetated areas", "Terrestrial non-vegetated", "Open water"], dtype=object),
+            'fine': np.array(["Tree cover", "Shrubland", "Grassland", "Herbaceous wetland", "Cropland", "Built-up", "Bare areas", "Permanent water bodies"], dtype=object),
         }
         self.wc_n_classes = {
-            'coarse_wc': 3,
-            'inter_wc': 6,
-            'fine_wc': 8
+            'coarse': 3,
+            'inter': 6,
+            'fine': 8
         }
         self.wc_df = pd.DataFrame({
             'original': [10, 20, 30, 90, 40, 50, 60, 80],
@@ -119,22 +119,22 @@ class WeakSupervision_DM(pl.LightningDataModule):
         })
 
         self.wc_mapper_fine = {
-            micro: int(self.wc_df[self.wc_df["original"] == micro]["LEVEL_3"].iloc[0])
-            for micro in self.wc_df["original"]
+            fine: int(self.wc_df[self.wc_df["original"] == fine]["LEVEL_3"].iloc[0])
+            for fine in self.wc_df["original"]
         }
         self.wc_mapper_inter = {
-            micro: int(self.wc_df[self.wc_df["original"] == micro]["LEVEL_2"].iloc[0])
-            for micro in self.wc_df["original"]
+            inter: int(self.wc_df[self.wc_df["original"] == inter]["LEVEL_2"].iloc[0])
+            for inter in self.wc_df["original"]
         }
         self.wc_mapper_coarse = {
-            micro: int(self.wc_df[self.wc_df["original"] == micro]["LEVEL_1"].iloc[0])
-            for micro in self.wc_df["original"]
+            coarse: int(self.wc_df[self.wc_df["original"] == coarse]["LEVEL_1"].iloc[0])
+            for coarse in self.wc_df["original"]
 }
 
         # Add Canopy etc... classes to the legend
         # ... TO BE DONE ...
 
-        # Create transition matrices between macro, inter and micro classes
+        # Create transition matrices between coarse, inter and fine classes
         self.Ts_HRLC, self.Ts_WC, self.Ts_BM, self.Ts_CH = datasets.t_mat_generator(
             self.hrlc_n_classes,
             self.wc_n_classes,
@@ -191,6 +191,37 @@ class WeakSupervision_DM(pl.LightningDataModule):
                 self.ds, test_split
             )
             self._setup_completed = True
+
+    def train_dataloader(self):
+        return DataLoader(
+            self.train_ds,
+            shuffle=True,
+            batch_size=self.batch_size,
+            num_workers=(os.cpu_count() or 1) // 2,
+            prefetch_factor=4,
+            pin_memory=True,
+            drop_last=True,
+        )
+
+    def val_dataloader(self):
+        return DataLoader(
+            self.val_ds,
+            batch_size=self.batch_size,
+            num_workers=(os.cpu_count() or 1) // 2,
+            prefetch_factor=4,
+            pin_memory=True,
+            drop_last=False,
+        )
+
+    def test_dataloader(self):
+        return DataLoader(
+            self.test_ds,
+            batch_size=self.batch_size,
+            num_workers=(os.cpu_count() or 1) // 2,
+            prefetch_factor=4,
+            pin_memory=True,
+            drop_last=False,
+        )
 
     def get_labels_gt(self) -> None:
         """Load ground truth labels from all sources: HRLC, WorldCover, BioMass, OSM, Canopy Height."""

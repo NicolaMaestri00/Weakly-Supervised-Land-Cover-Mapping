@@ -22,23 +22,23 @@ def hierarchies_mapper_generator(
     df_ordered = (
         df.copy().sort_values(by=["LEVEL_1", "LEVEL_2", "LEVEL_3"]).reset_index()
     )
-    micro_classes = df_ordered["LEVEL_3"].unique()
+    coarse_classes = df_ordered["LEVEL_1"].unique()
     inter_classes = df_ordered["LEVEL_2"].unique()
-    macro_classes = df_ordered["LEVEL_1"].unique()
+    fine_classes = df_ordered["LEVEL_3"].unique()
     class_names = {
-        "coarse_hrlc": df_ordered["LABEL1"].unique(),
-        "inter_hrlc": df_ordered["LABEL2"].unique(),
-        "fine_hrlc": df_ordered["LABEL3"].unique(),
+        "coarse": df_ordered["LABEL1"].unique(),
+        "inter": df_ordered["LABEL2"].unique(),
+        "fine": df_ordered["LABEL3"].unique(),
     }
     n_classes = {
-        "coarse_hrlc": len(macro_classes),
-        "inter_hrlc": len(inter_classes),
-        "fine_hrlc": len(micro_classes),
+        "coarse": len(coarse_classes),
+        "inter": len(inter_classes),
+        "fine": len(fine_classes),
     }
 
-    gridcode_to_l3 = dict(zip(micro_classes, np.arange(n_classes["fine_hrlc"])))
-    gridcode_to_l2 = dict(zip(inter_classes, np.arange(n_classes["inter_hrlc"])))
-    gridcode_to_l1 = dict(zip(macro_classes, np.arange(n_classes["coarse_hrlc"])))
+    gridcode_to_l1 = dict(zip(coarse_classes, np.arange(n_classes["coarse"])))
+    gridcode_to_l2 = dict(zip(inter_classes, np.arange(n_classes["inter"])))
+    gridcode_to_l3 = dict(zip(fine_classes, np.arange(n_classes["fine"])))
     new_df = pd.DataFrame()
     new_df["original"] = df_ordered["CLASS_CODE"]
     new_df["LEVEL_1"] = df_ordered["LEVEL_1"].replace(gridcode_to_l1)
@@ -56,10 +56,10 @@ def t_mat_generator(
 ) -> list[torch.Tensor] | typing.Any:
     """
     Returns:
-    - Ts_HRLC   transition matrices between macro, inter, micro classes for HRLC
-    - Ts_WC     transition matrices between macro, inter, micro classes for WC
-    - Ts_BM     transition matrices between macro, inter, micro classes for BM
-    - Ts_CH     transition matrices between macro, inter, micro classes for CH
+    - Ts_HRLC   transition matrices between coarse, inter, fine classes for HRLC
+    - Ts_WC     transition matrices between coarse, inter, fine classes for WC
+    - Ts_BM     transition matrices between coarse, inter, fine classes for BM
+    - Ts_CH     transition matrices between coarse, inter, fine classes for CH
     """
     df_copy = df.copy()
     if (df["LEVEL_3"] == 255).any():
@@ -67,15 +67,15 @@ def t_mat_generator(
 
     # HRLC Transition Matrices
     TMi = (
-        np.ones((hrlc_n_classes["coarse_hrlc"], hrlc_n_classes["inter_hrlc"]), dtype=np.float16)
+        np.ones((hrlc_n_classes["coarse"], hrlc_n_classes["inter"]), dtype=np.float16)
         * non_zeros
     )
     Tim = (
-        np.ones((hrlc_n_classes["inter_hrlc"], hrlc_n_classes["fine_hrlc"]), dtype=np.float16)
+        np.ones((hrlc_n_classes["inter"], hrlc_n_classes["fine"]), dtype=np.float16)
         * non_zeros
     )
     TMm = (
-        np.ones((hrlc_n_classes["coarse_hrlc"], hrlc_n_classes["fine_hrlc"]), dtype=np.float16)
+        np.ones((hrlc_n_classes["coarse"], hrlc_n_classes["fine"]), dtype=np.float16)
         * non_zeros
     )
     Ts_HRLC = [
@@ -86,15 +86,15 @@ def t_mat_generator(
 
     # WorldCover Transition Matrix
     TMi = (
-        np.ones((wc_n_classes["coarse_wc"], wc_n_classes["inter_wc"]), dtype=np.float16)
+        np.ones((wc_n_classes["coarse"], wc_n_classes["inter"]), dtype=np.float16)
         * non_zeros
     )
     Tim = (
-        np.ones((wc_n_classes["inter_wc"], wc_n_classes["fine_wc"]), dtype=np.float16)
+        np.ones((wc_n_classes["inter"], wc_n_classes["fine"]), dtype=np.float16)
         * non_zeros
     )
     TMm = (
-        np.ones((wc_n_classes["coarse_wc"], wc_n_classes["fine_wc"]), dtype=np.float16)
+        np.ones((wc_n_classes["coarse"], wc_n_classes["fine"]), dtype=np.float16)
         * non_zeros
     )
     Ts_WC = [
@@ -106,8 +106,8 @@ def t_mat_generator(
     # BioMass Transition Matrix
     TBMm = np.ones((5, 10), dtype=np.float16) * non_zeros
     BM = np.array([0, 0, 1, 1, 2, 2, 2, 2, 3, 4])
-    micro = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
-    TBMm[BM, micro] = diag_value
+    fine = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+    TBMm[BM, fine] = diag_value
 
     TBM_2_inter = np.ones((5, 6), dtype=np.float16) * non_zeros
     tbm = np.array([0, 1, 1, 2, 3, 4])
