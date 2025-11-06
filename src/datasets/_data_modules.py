@@ -113,9 +113,9 @@ class WeakSupervision_DM(pl.LightningDataModule):
         }
         self.wc_df = pd.DataFrame({
             'original': [10, 20, 30, 90, 40, 50, 60, 80],
-            'LEVEL_1':   [ 0,  0,  1,  1,  1,  2,  2,  2],
-            'LEVEL_2':    [ 0,  1,  2,  2,  3,  4,  4,  5],
-            'LEVEL_3':     [ 0,  1,  2,  3,  4,  5,  6,  7]
+            'LEVEL_1': [ 0, 0, 1, 1, 1, 2, 2, 2],
+            'LEVEL_2': [ 0, 1, 2, 2, 3, 4, 4, 5],
+            'LEVEL_3': [ 0, 1, 2, 3, 4, 5, 6, 7]
         })
 
         self.wc_mapper_fine = {
@@ -226,10 +226,25 @@ class WeakSupervision_DM(pl.LightningDataModule):
     def get_labels_gt(self) -> None:
         """Load ground truth labels from all sources: HRLC, WorldCover, BioMass, OSM, Canopy Height."""
 
+        # OSM Ground Truth
+        with rio.open(self.dir["osm"]) as ds:
+            self.osm_img = ds.read(1)
+        self.osm_windows = np.squeeze(
+            skimage.util.view_as_windows(
+                self.osm_img,
+                (self.patch_size, self.patch_size),
+                step=self.patch_size,
+            )
+        )
+        logging.info(
+            f"OSM\t [osm_img\t {self.osm_img.shape},\t osm_windows\t {self.osm_windows.shape}]"
+        )
+
         # HRLC Ground Truth
         with rio.open(self.dir["hrlc"]) as ds:
             self.hrlc_img = ds.read(1)
             self.hrlc_img[self.hrlc_img == 20] = 10
+            self.hrlc_img[self.osm_img == 1] = 120
         self.hrlc_windows = np.squeeze(
             skimage.util.view_as_windows(
                 self.hrlc_img,
@@ -244,6 +259,7 @@ class WeakSupervision_DM(pl.LightningDataModule):
         # WorldCover Ground Truth
         with rio.open(self.dir["wc"]) as ds:
             self.wc_img = ds.read(1)
+            self.wc_img[self.osm_img == 1] = 50
         self.wc_windows = np.squeeze(
             skimage.util.view_as_windows(
                 self.wc_img,
@@ -270,20 +286,6 @@ class WeakSupervision_DM(pl.LightningDataModule):
         )
         logging.info(
             f"BioMass\t [bm_img\t {self.bm_img.shape},\t bm_windows\t {self.bm_windows.shape}]"
-        )
-
-        # OSM Ground Truth
-        with rio.open(self.dir["osm"]) as ds:
-            self.osm_img = ds.read(1)
-        self.osm_windows = np.squeeze(
-            skimage.util.view_as_windows(
-                self.osm_img,
-                (self.patch_size, self.patch_size),
-                step=self.patch_size,
-            )
-        )
-        logging.info(
-            f"OSM\t [osm_img\t {self.osm_img.shape},\t osm_windows\t {self.osm_windows.shape}]"
         )
 
         # Canopy Height Ground Truth

@@ -7,7 +7,7 @@ seed: [42]
 
 dataset:
   s2_path: "/mnt/ws_share/SAHC/22KGV/composites"
-  hrlc_path: "/media/datapart/nicolamaestri/sahc/22KGV/22KGV_gt_modified.tif"
+  hrlc_path: "/media/datapart/nicolamaestri/sahc/22KGV/22KGV_gt.tif"
   wc_path: "/media/datapart/nicolamaestri/sahc/22KGV/22KGV_WC20.tif"
   bm_path: "/media/datapart/nicolamaestri/sahc/22KGV/22KGV_MBM19.tif"
   osm_path: "/media/datapart/nicolamaestri/sahc/22KGV/22KGV_osm_19.tif"

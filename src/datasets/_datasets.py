@@ -128,6 +128,15 @@ class WeakSupervision_DS(Dataset):
         wc_inter = torch.from_numpy(self.wc_mapper_inter[hrlc_tensor])
         wc_coarse = torch.from_numpy(self.wc_mapper_coarse[hrlc_tensor])
 
+        # Agreement Mask HRLC and WC on coarse level
+        agreement_mask = (hrlc_coarse == wc_coarse).long()
+        hrlc_coarse[agreement_mask == 0] = self.no_data_value
+        hrlc_inter[agreement_mask == 0] = self.no_data_value
+        hrlc_fine[agreement_mask == 0] = self.no_data_value
+        wc_coarse[agreement_mask == 0] = self.no_data_value
+        wc_inter[agreement_mask == 0] = self.no_data_value
+        wc_fine[agreement_mask == 0] = self.no_data_value
+
         # BioMass labels
         bm_tensor = np.full(self.bm.shape[2:], self.no_data_value, dtype=np.int64)
         bm_tensor[2:-2, 2:-2] = self.bm[row, col, 2:-2, 2:-2]
