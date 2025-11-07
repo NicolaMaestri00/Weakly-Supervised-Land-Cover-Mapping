@@ -164,6 +164,7 @@ class Exp_2_backbone(nn.Module):
         patch_size: int = 9,
         hrlc_trans_matrices: list = [None, None, None],
         wc_trans_matrices: list = [None, None, None],
+        hrlc_wc_align_matrices: list = [None, None, None],
     ):
         super(Exp_2_backbone, self).__init__()
 
@@ -255,6 +256,15 @@ class Exp_2_backbone(nn.Module):
                 torch.nn.Parameter(wc_trans_matrices[0].double().log()),
                 torch.nn.Parameter(wc_trans_matrices[1].double().log()),
                 torch.nn.Parameter(wc_trans_matrices[2].double().log()),
+            ]
+        )
+
+        # WC Transition Matrices
+        self.hrlc_wc_align_matrices = torch.nn.ParameterList(
+            [
+                torch.nn.Parameter(hrlc_wc_align_matrices[0].double().log()),
+                torch.nn.Parameter(hrlc_wc_align_matrices[1].double().log()),
+                torch.nn.Parameter(hrlc_wc_align_matrices[2].double().log()),
             ]
         )
 

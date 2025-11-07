@@ -320,7 +320,8 @@ class Exp_2_Model(pl.LightningModule):
         train_ds_len: int = 0,
         patch_size: int = 9,
         hrlc_trans_matrices: list = [None],
-        wc_trans_matices=[None],
+        wc_trans_matrices=[None],
+        hrlc_wc_align_matrices=[None],
         ce_weights: list[float] = [1.0, 1.0, 1.0],
         consensus: bool = False,
         consensus_weight: float = 0.5,
@@ -362,6 +363,7 @@ class Exp_2_Model(pl.LightningModule):
         # Loss Functions
         self.loss = torch.nn.CrossEntropyLoss(ignore_index=255)
         self.jsd_loss = losses.JSD_Loss()
+        self.jsd_loss_new = losses.JSD_Loss_new()
         self.ce_weights = {
             "hrlc_coarse": self.hparams.ce_weights[0],
             "hrlc_inter": self.hparams.ce_weights[1],
@@ -378,6 +380,7 @@ class Exp_2_Model(pl.LightningModule):
             norm_layer=torch.nn.LayerNorm,
             hrlc_trans_matrices=self.hparams.hrlc_trans_matrices,
             wc_trans_matrices=self.hparams.wc_trans_matrices,
+            hrlc_wc_align_matrices=self.hparams.hrlc_wc_align_matrices,
             window_sizes=[(5, 5), (5, 5), (5, 5)],
             **self.hparams.get("swinbackbone", {}),
         )
@@ -744,6 +747,24 @@ class Exp_2_Model(pl.LightningModule):
         )
         wc_penalty = (wc_penalty_coarse + wc_penalty_inter + wc_penalty_fine) / 3
 
-        penalty = hrlc_penalty + wc_penalty
+        # HRLC - WC Alignment Consensus
+        # Get transition matrices
+        t_mat = self.model.hrlc_wc_align_matrices
+        t_mat = [(t.view(-1).log_softmax(0).view(*t.shape)) for t in t_mat[:3]]
+        # Get alignment penalties
+        align_penalty_coarse, _ = self.jsd_loss_new(
+            y["hrlc_coarse"], y["wc_coarse"], t_mat[0],
+        )
+        align_penalty_inter, _ = self.jsd_loss_new(
+            y["hrlc_inter"], y["wc_inter"], t_mat[1],
+        )
+        align_penalty_fine, _ = self.jsd_loss_new(
+            y["hrlc_fine"], y["wc_fine"], t_mat[2],
+        )
+        align_penalty = (
+            align_penalty_coarse + align_penalty_inter + align_penalty_fine
+        ) / 3
+
+        penalty = hrlc_penalty + wc_penalty + align_penalty
 
         return (penalty, hrlc_consensus, wc_consensus)
