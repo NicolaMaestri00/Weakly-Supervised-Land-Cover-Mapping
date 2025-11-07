@@ -103,6 +103,17 @@ def t_mat_generator(
         torch.as_tensor(TMm).cuda(),
     ]
 
+    # HRLC - WorldCover Alignment Matrix
+    TCC = np.ones((hrlc_n_classes["coarse"], wc_n_classes["coarse"]), dtype=np.float16) * non_zeros
+    TII = np.ones((hrlc_n_classes["inter"], wc_n_classes["inter"]), dtype=np.float16) * non_zeros
+    TFF = np.ones((hrlc_n_classes["fine"], wc_n_classes["fine"]), dtype=np.float16) * non_zeros
+
+    Ts_HRLC_WC = [
+        torch.as_tensor(TCC).cuda(),
+        torch.as_tensor(TII).cuda(),
+        torch.as_tensor(TFF).cuda(),
+    ]
+
     # BioMass Transition Matrix
     TBMm = np.ones((5, 10), dtype=np.float16) * non_zeros
     BM = np.array([0, 0, 1, 1, 2, 2, 2, 2, 3, 4])
@@ -129,7 +140,7 @@ def t_mat_generator(
     TCH = np.ones((11, 1), dtype=np.float16) * non_zeros
     Ts_CH = [torch.as_tensor(TCH).cuda()]
 
-    return Ts_HRLC, Ts_WC, Ts_BM, Ts_CH
+    return Ts_HRLC, Ts_WC, Ts_HRLC_WC, Ts_BM, Ts_CH
 
 
 def class_wise_split(

@@ -135,7 +135,7 @@ class WeakSupervision_DM(pl.LightningDataModule):
         # ... TO BE DONE ...
 
         # Create transition matrices between coarse, inter and fine classes
-        self.Ts_HRLC, self.Ts_WC, self.Ts_BM, self.Ts_CH = datasets.t_mat_generator(
+        self.Ts_HRLC, self.Ts_WC, self.Ts_HRLC_WC, self.Ts_BM, self.Ts_CH = datasets.t_mat_generator(
             self.hrlc_n_classes,
             self.wc_n_classes,
             new_df,
