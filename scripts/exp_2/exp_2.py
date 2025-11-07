@@ -59,6 +59,7 @@ def exp_2_train(
         train_ds_len=len(dm.train_ds),
         hrlc_trans_matrices=dm.Ts_HRLC,
         wc_trans_matrices=dm.Ts_WC,
+        hrlc_wc_align_matrices=dm.Ts_HRLC_WC,
         patch_size=dm.patch_size,
         batch_size=dm.batch_size,
         **model_kwargs,
