@@ -1160,7 +1160,7 @@ class Exp_Model(pl.LightningModule):
 
         stage_results = {}
 
-        # Log hrlc metrics
+        # Log HRLC metrics
         hierarchical_levels = ["hrlc_coarse", "hrlc_inter", "hrlc_fine"]
         match stage:
             case "train":
@@ -1196,7 +1196,7 @@ class Exp_Model(pl.LightningModule):
                     }
                 )
 
-        # Log wc metrics
+        # Log WC metrics
         hierarchical_levels = ["wc_coarse", "wc_inter", "wc_fine"]
         match stage:
             case "train":
@@ -1205,6 +1205,42 @@ class Exp_Model(pl.LightningModule):
                 conf_mat = self.val_mat_wc
             case "test":
                 conf_mat = self.test_mat_wc
+            case _:
+                raise NotImplementedError(
+                    f"Update of confusion matrices in stage {stage} not implemented."
+                )
+        for n, i in enumerate(hierarchical_levels):
+            stage_results.update(
+                {
+                    f"{stage}_{i}_acc": conf_mat["base"][n].get_oa(),
+                }
+            )
+            stage_results.update(
+                {
+                    f"{stage}_{i}_f1": conf_mat["base"][n].get_f1(),
+                }
+            )
+            if self.hparams.consensus:
+                stage_results.update(
+                    {
+                        f"{stage}_{i}_consensus_acc": conf_mat["consensus"][n].get_oa(),
+                    }
+                )
+                stage_results.update(
+                    {
+                        f"{stage}_{i}_consensus_f1": conf_mat["consensus"][n].get_f1(),
+                    }
+                )
+
+        # Log BM metrics
+        hierarchical_levels = ["bm_coarse", "bm_inter", "bm_fine"]
+        match stage:
+            case "train":
+                conf_mat = self.train_mat_bm
+            case "val":
+                conf_mat = self.val_mat_bm
+            case "test":
+                conf_mat = self.test_mat_bm
             case _:
                 raise NotImplementedError(
                     f"Update of confusion matrices in stage {stage} not implemented."
@@ -1313,13 +1349,13 @@ class Exp_Model(pl.LightningModule):
         t_mat.extend([t.T for t in t_mat])
         # Get penalties and consensus predictions
         align_hrlc_coarse_penalty, align_hrlc_coarse_consensus = self.jsd_loss(
-            y["hlrc_coarse"], y["wc_coarse"], y["bm_coarse"], t_mat[0], t_mat[2]
+            y["hrlc_coarse"], y["wc_coarse"], y["bm_coarse"], t_mat[0], t_mat[1]
         )
         align_wc_coarse_penalty, align_wc_coarse_consensus = self.jsd_loss(
-            y["wc_coarse"], y["bm_coarse"], y["hlrc_coarse"], t_mat[1], t_mat[3]
+            y["wc_coarse"], y["bm_coarse"], y["hrlc_coarse"], t_mat[2], t_mat[3]
         )
         align_bm_coarse_penalty, align_bm_coarse_consensus = self.jsd_loss(
-            y["bm_coarse"], y["hlrc_coarse"], y["wc_coarse"], t_mat[4], t_mat[5]
+            y["bm_coarse"], y["hrlc_coarse"], y["wc_coarse"], t_mat[4], t_mat[5]
         )
         align_penalty_coarse = (
             align_hrlc_coarse_penalty + align_wc_coarse_penalty + align_bm_coarse_penalty
@@ -1332,13 +1368,13 @@ class Exp_Model(pl.LightningModule):
         t_mat.extend([t.T for t in t_mat])
         # Get penalties and consensus predictions
         align_hrlc_inter_penalty, align_hrlc_inter_consensus = self.jsd_loss(
-            y["hlrc_inter"], y["wc_inter"], y["bm_inter"], t_mat[0], t_mat[2]
+            y["hrlc_inter"], y["wc_inter"], y["bm_inter"], t_mat[0], t_mat[1]
         )
         align_wc_inter_penalty, align_wc_inter_consensus = self.jsd_loss(
-            y["wc_inter"], y["bm_inter"], y["hlrc_inter"], t_mat[1], t_mat[3]
+            y["wc_inter"], y["bm_inter"], y["hrlc_inter"], t_mat[2], t_mat[3]
         )
         align_bm_inter_penalty, align_bm_inter_consensus = self.jsd_loss(
-            y["bm_inter"], y["hlrc_inter"], y["wc_inter"], t_mat[4], t_mat[5]
+            y["bm_inter"], y["hrlc_inter"], y["wc_inter"], t_mat[4], t_mat[5]
         )
         align_penalty_inter = (
             align_hrlc_inter_penalty + align_wc_inter_penalty + align_bm_inter_penalty
@@ -1351,13 +1387,13 @@ class Exp_Model(pl.LightningModule):
         t_mat.extend([t.T for t in t_mat])
         # Get penalties and consensus predictions
         align_hrlc_fine_penalty, align_hrlc_fine_consensus = self.jsd_loss(
-            y["hlrc_fine"], y["wc_fine"], y["bm_fine"], t_mat[0], t_mat[2]
+            y["hrlc_fine"], y["wc_fine"], y["bm_fine"], t_mat[0], t_mat[1]
         )
         align_wc_fine_penalty, align_wc_fine_consensus = self.jsd_loss(
-            y["wc_fine"], y["bm_fine"], y["hlrc_fine"], t_mat[1], t_mat[3]
+            y["wc_fine"], y["bm_fine"], y["hrlc_fine"], t_mat[2], t_mat[3]
         )
         align_bm_fine_penalty, align_bm_fine_consensus = self.jsd_loss(
-            y["bm_fine"], y["hlrc_fine"], y["wc_fine"], t_mat[4], t_mat[5]
+            y["bm_fine"], y["hrlc_fine"], y["wc_fine"], t_mat[4], t_mat[5]
         )
         align_penalty_fine = (
             align_hrlc_fine_penalty + align_wc_fine_penalty + align_bm_fine_penalty

@@ -505,18 +505,18 @@ class Exp_backbone(nn.Module):
         # WC - BM Alignment Matrices
         self.wc_bm_align_matrices = torch.nn.ParameterList(
             [
-                torch.nn.Parameter(self.wc_bm_align_matrices[0].double().log()),
-                torch.nn.Parameter(self.wc_bm_align_matrices[1].double().log()),
-                torch.nn.Parameter(self.wc_bm_align_matrices[2].double().log()),
+                torch.nn.Parameter(wc_bm_align_matrices[0].double().log()),
+                torch.nn.Parameter(wc_bm_align_matrices[1].double().log()),
+                torch.nn.Parameter(wc_bm_align_matrices[2].double().log()),
             ]
         )
 
         # CH Alignment Matrices
         self.ch_align_matrices = torch.nn.ParameterList(
             [
-                torch.nn.Parameter(self.ch_align_matrices[0].double().log()),
-                torch.nn.Parameter(self.ch_align_matrices[1].double().log()),
-                torch.nn.Parameter(self.ch_align_matrices[2].double().log()),
+                torch.nn.Parameter(ch_align_matrices[0].double().log()),
+                torch.nn.Parameter(ch_align_matrices[1].double().log()),
+                torch.nn.Parameter(ch_align_matrices[2].double().log()),
             ]
         )
 
