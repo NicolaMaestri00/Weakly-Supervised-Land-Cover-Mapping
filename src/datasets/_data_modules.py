@@ -31,7 +31,6 @@ class WeakSupervision_DM(pl.LightningDataModule):
         mapper_path: str | pathlib.Path,
         split_path: str | pathlib.Path,
         patch_size: int = 9,
-        t_mat_diag: float = 0.05,
         batch_size: int = 128,
         recreate_splits: bool = False,
         save_splits: bool = False,
@@ -52,7 +51,6 @@ class WeakSupervision_DM(pl.LightningDataModule):
             "mapper": mapper_path,
         }
         self.patch_size = patch_size
-        self.t_mat_diag = t_mat_diag
         self.batch_size = batch_size
         self.save_splits = True
         self.splits = {
@@ -162,16 +160,12 @@ class WeakSupervision_DM(pl.LightningDataModule):
             for coarse in self.bm_df["original"]
         }
 
-        # Add Canopy etc... classes to the legend
-        # ... TO BE DONE ...
-
         # Create transition matrices between coarse, inter and fine classes
-        self.Ts_HRLC, self.Ts_WC, self.Ts_BM, self.Ts_CH, self.Ts_HRLC_WC, self.Ts_HRLC_BM = datasets.t_mat_generator(
+        self.Ts_HRLC, self.Ts_WC, self.Ts_BM, self.A_HRLC_WC, self.A_HRLC_BM, self.A_WC_BM, self.A_CH = datasets.t_mat_generator(
             self.hrlc_n_classes,
             self.wc_n_classes,
             self.bm_n_classes,
             new_df,
-            diag_value=self.t_mat_diag,
             non_zeros=0.05,
         )
 
