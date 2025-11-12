@@ -363,7 +363,7 @@ class Exp_2_Model(pl.LightningModule):
         # Loss Functions
         self.loss = torch.nn.CrossEntropyLoss(ignore_index=255)
         self.jsd_loss = losses.JSD_Loss()
-        self.jsd_loss_new = losses.JSD_Loss_new()
+        self.jsd_loss_transition = losses.JSD_loss_test_1()
         self.ce_weights = {
             "hrlc_coarse": self.hparams.ce_weights[0],
             "hrlc_inter": self.hparams.ce_weights[1],
@@ -752,13 +752,13 @@ class Exp_2_Model(pl.LightningModule):
         t_mat = self.model.hrlc_wc_align_matrices
         t_mat = [(t.view(-1).log_softmax(0).view(*t.shape)) for t in t_mat[:3]]
         # Get alignment penalties
-        align_penalty_coarse, _ = self.jsd_loss_new(
+        align_penalty_coarse, _ = self.jsd_loss_transition(
             y["hrlc_coarse"], y["wc_coarse"], t_mat[0],
         )
-        align_penalty_inter, _ = self.jsd_loss_new(
+        align_penalty_inter, _ = self.jsd_loss_transition(
             y["hrlc_inter"], y["wc_inter"], t_mat[1],
         )
-        align_penalty_fine, _ = self.jsd_loss_new(
+        align_penalty_fine, _ = self.jsd_loss_transition(
             y["hrlc_fine"], y["wc_fine"], t_mat[2],
         )
         align_penalty = (
