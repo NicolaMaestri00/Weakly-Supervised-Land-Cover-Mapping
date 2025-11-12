@@ -103,7 +103,7 @@ class WeakSupervision_DM(pl.LightningDataModule):
         # Load WorldCover legend (mappers, class names, number of classes)
         self.wc_class_names = {
             'coarse': np.array(["Woody vegetated areas", "Herbaceous vegetated areas", "Non vegetated"], dtype=object),
-            'inter': np.array(["Tree cover broadleaf ", "Shrubs", "Semi-natural vegetated areas", "Managed vegetated areas", "Terrestrial non-vegetated", "Open water"], dtype=object),
+            'inter': np.array(["Tree cover broadleaf", "Shrubs", "Semi-natural vegetated areas", "Managed vegetated areas", "Terrestrial non-vegetated", "Open water"], dtype=object),
             'fine': np.array(["Tree cover", "Shrubland", "Grassland", "Herbaceous wetland", "Cropland", "Built-up", "Bare areas", "Permanent water bodies"], dtype=object),
         }
         self.wc_n_classes = {
@@ -129,15 +129,47 @@ class WeakSupervision_DM(pl.LightningDataModule):
         self.wc_mapper_coarse = {
             coarse: int(self.wc_df[self.wc_df["original"] == coarse]["LEVEL_1"].iloc[0])
             for coarse in self.wc_df["original"]
-}
+        }
+
+        # Load MapBiomass legend (mappers, class names, number of classes)
+        self.bm_class_names = {
+            'coarse': np.array(["Woody vegetated areas", "Herbaceous vegetated areas", "Non vegetated"], dtype=object),
+            'inter': np.array(["Tree cover broadleaf", "Shrubs", "Semi-natural vegetated areas", "Managed vegetated areas", "Terrestrial non-vegetated", "Open water"], dtype=object),
+            'fine': np.array(["Forest Formation", "Savanna Formation", "Wetland", "Grassland", "Pasture", "Agriculture", "Forest Plantation", "Mosaic of Uses", "Non vegetated area", "Water"], dtype=object),
+        }
+        self.bm_n_classes = {
+            'coarse': 3,
+            'inter': 6,
+            'fine': 10
+        }
+        self.bm_df = pd.DataFrame({
+            'original': [3, 9, 4, 11, 12, 15, 18, 21, 22, 26],
+            'LEVEL_1': [ 0, 0, 0, 1, 1, 1, 1, 1, 2, 2],
+            'LEVEL_2': [ 0, 0, 1, 2, 2, 3, 3, 3, 4, 5],
+            'LEVEL_3': [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        })
+
+        self.bm_mapper_fine = {
+            fine: int(self.bm_df[self.bm_df["original"] == fine]["LEVEL_3"].iloc[0])
+            for fine in self.bm_df["original"]
+        }
+        self.bm_mapper_inter = {
+            inter: int(self.bm_df[self.bm_df["original"] == inter]["LEVEL_2"].iloc[0])
+            for inter in self.bm_df["original"]
+        }
+        self.bm_mapper_coarse = {
+            coarse: int(self.bm_df[self.bm_df["original"] == coarse]["LEVEL_1"].iloc[0])
+            for coarse in self.bm_df["original"]
+        }
 
         # Add Canopy etc... classes to the legend
         # ... TO BE DONE ...
 
         # Create transition matrices between coarse, inter and fine classes
-        self.Ts_HRLC, self.Ts_WC, self.Ts_HRLC_WC, self.Ts_BM, self.Ts_CH = datasets.t_mat_generator(
+        self.Ts_HRLC, self.Ts_WC, self.Ts_BM, self.Ts_CH, self.Ts_HRLC_WC, self.Ts_HRLC_BM = datasets.t_mat_generator(
             self.hrlc_n_classes,
             self.wc_n_classes,
+            self.bm_n_classes,
             new_df,
             diag_value=self.t_mat_diag,
             non_zeros=0.05,
@@ -180,6 +212,9 @@ class WeakSupervision_DM(pl.LightningDataModule):
                 wc_mapper_coarse=self.wc_mapper_coarse,
                 wc_mapper_fine=self.wc_mapper_fine,
                 wc_mapper_inter=self.wc_mapper_inter,
+                bm_mapper_coarse=self.bm_mapper_coarse,
+                bm_mapper_fine=self.bm_mapper_fine,
+                bm_mapper_inter=self.bm_mapper_inter,
             )
             self.train_ds: torch.utils.data.Subset = torch.utils.data.Subset(
                 self.ds, train_split
@@ -277,6 +312,7 @@ class WeakSupervision_DM(pl.LightningDataModule):
             self.bm_img[np.isin(self.bm_img, [19, 36])] = 18
             self.bm_img[np.isin(self.bm_img, [23, 24, 30, 25])] = 22
             self.bm_img[np.isin(self.bm_img, [31, 33])] = 26
+            self.bm_img[np.isin(self.bm_img, [0, 27])] = 255
         self.bm_windows = np.squeeze(
             skimage.util.view_as_windows(
                 self.bm_img,
