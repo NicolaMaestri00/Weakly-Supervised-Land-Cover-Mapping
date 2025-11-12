@@ -52,7 +52,6 @@ def t_mat_generator(
     wc_n_classes: typing.Dict,
     bm_n_classes: typing.Dict,
     df: pd.DataFrame,
-    diag_value: float = 0.05,
     non_zeros: float = 0.05,
 ) -> list[torch.Tensor] | typing.Any:
     """
@@ -123,33 +122,46 @@ def t_mat_generator(
         torch.as_tensor(TMm).cuda(),
     ]
 
-    # Canopy Transition Matrix
-    TCH = np.ones((11, 1), dtype=np.float16) * non_zeros
-    Ts_CH = [torch.as_tensor(TCH).cuda()]
-
-    # HRLC - WorldCover Alignment Matrix
+    # HRLC - WorldCover Alignment Matrices
     TCC = np.ones((hrlc_n_classes["coarse"], wc_n_classes["coarse"]), dtype=np.float16) * non_zeros
     TII = np.ones((hrlc_n_classes["inter"], wc_n_classes["inter"]), dtype=np.float16) * non_zeros
     TFF = np.ones((hrlc_n_classes["fine"], wc_n_classes["fine"]), dtype=np.float16) * non_zeros
 
-    Ts_HRLC_WC = [
+    A_HRLC_WC = [
         torch.as_tensor(TCC).cuda(),
         torch.as_tensor(TII).cuda(),
         torch.as_tensor(TFF).cuda(),
     ]
 
-    # HRLC - BM Alignment Matrix
+    # HRLC - BM Alignment Matrices
     TCC = np.ones((hrlc_n_classes["coarse"], bm_n_classes["coarse"]), dtype=np.float16) * non_zeros
     TII = np.ones((hrlc_n_classes["inter"], bm_n_classes["inter"]), dtype=np.float16) * non_zeros
     TFF = np.ones((hrlc_n_classes["fine"], bm_n_classes["fine"]), dtype=np.float16) * non_zeros
 
-    Ts_HRLC_BM = [
+    A_HRLC_BM = [
         torch.as_tensor(TCC).cuda(),
         torch.as_tensor(TII).cuda(),
         torch.as_tensor(TFF).cuda(),
     ]
 
-    return Ts_HRLC, Ts_WC, Ts_BM, Ts_CH, Ts_HRLC_WC, Ts_HRLC_BM
+    # WC - BM Alignment Matrices
+    TCC = np.ones((wc_n_classes["coarse"], bm_n_classes["coarse"]), dtype=np.float16) * non_zeros
+    TII = np.ones((wc_n_classes["inter"], bm_n_classes["inter"]), dtype=np.float16) * non_zeros
+    TFF = np.ones((wc_n_classes["fine"], bm_n_classes["fine"]), dtype=np.float16) * non_zeros
+
+    A_WC_BM = [
+        torch.as_tensor(TCC).cuda(),
+        torch.as_tensor(TII).cuda(),
+        torch.as_tensor(TFF).cuda(),
+    ]
+
+    # Canopy Transition Alignment Matrices
+    T_HRLC_CH = np.ones((hrlc_n_classes["fine"], 1), dtype=np.float16) * non_zeros
+    T_WC_CH = np.ones((wc_n_classes["fine"], 1), dtype=np.float16) * non_zeros
+    T_BM_CH = np.ones((bm_n_classes["fine"], 1), dtype=np.float16) * non_zeros
+    A_CH = [torch.as_tensor(T_HRLC_CH).cuda(), torch.as_tensor(T_WC_CH).cuda(), torch.as_tensor(T_BM_CH).cuda()]
+
+    return Ts_HRLC, Ts_WC, Ts_BM, A_HRLC_WC, A_HRLC_BM, A_WC_BM, A_CH
 
 
 def class_wise_split(
