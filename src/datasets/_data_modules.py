@@ -273,7 +273,7 @@ class WeakSupervision_DM(pl.LightningDataModule):
         with rio.open(self.dir["hrlc"]) as ds:
             self.hrlc_img = ds.read(1)
             self.hrlc_img[self.hrlc_img == 20] = 10
-            self.hrlc_img[self.osm_img == 1] = 120
+            self.hrlc_img[self.osm_img == 1] = 130
         self.hrlc_windows = np.squeeze(
             skimage.util.view_as_windows(
                 self.hrlc_img,
@@ -288,7 +288,7 @@ class WeakSupervision_DM(pl.LightningDataModule):
         # WorldCover Ground Truth
         with rio.open(self.dir["wc"]) as ds:
             self.wc_img = ds.read(1)
-            self.wc_img[self.osm_img == 1] = 50
+            self.wc_img[self.osm_img == 1] = 60
         self.wc_windows = np.squeeze(
             skimage.util.view_as_windows(
                 self.wc_img,
@@ -307,6 +307,7 @@ class WeakSupervision_DM(pl.LightningDataModule):
             self.bm_img[np.isin(self.bm_img, [23, 24, 30, 25])] = 22
             self.bm_img[np.isin(self.bm_img, [31, 33])] = 26
             self.bm_img[np.isin(self.bm_img, [0, 27])] = 255
+            self.wc_img[self.osm_img == 1] = 22
         self.bm_windows = np.squeeze(
             skimage.util.view_as_windows(
                 self.bm_img,
