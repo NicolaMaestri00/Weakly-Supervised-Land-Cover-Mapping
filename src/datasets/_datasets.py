@@ -22,6 +22,9 @@ class WeakSupervision_DS(Dataset):
         wc_mapper_fine: dict,
         wc_mapper_inter: dict,
         wc_mapper_coarse: dict,
+        bm_mapper_fine: dict,
+        bm_mapper_inter: dict,
+        bm_mapper_coarse: dict,
     ):
         self.data = data_windows
         self.hrcl = hrlc_windows
@@ -40,6 +43,9 @@ class WeakSupervision_DS(Dataset):
         wc_mapper_fine[self.no_data_value] = 255
         wc_mapper_inter[self.no_data_value] = 255
         wc_mapper_coarse[self.no_data_value] = 255
+        bm_mapper_fine[self.no_data_value] = 255
+        bm_mapper_inter[self.no_data_value] = 255
+        bm_mapper_coarse[self.no_data_value] = 255
 
         self.hrlc_mapper_fine = np.zeros(max(hrlc_mapper_fine.keys()) + 1, dtype=int)
         self.hrlc_mapper_fine[list(hrlc_mapper_fine.keys())] = list(hrlc_mapper_fine.values())
@@ -55,42 +61,12 @@ class WeakSupervision_DS(Dataset):
         self.wc_mapper_coarse = np.zeros(max(wc_mapper_coarse.keys()) + 1, dtype=int)
         self.wc_mapper_coarse[list(wc_mapper_coarse.keys())] = list(wc_mapper_coarse.values())
 
-        mapper_bm_fine = {
-            3: 0,
-            4: 1,
-            11: 2,
-            12: 3,
-            15: 4,
-            18: 5,
-            9: 6,
-            21: 7,
-            22: 8,
-            26: 9,
-            0: 255,
-            27: 255,
-            255: 255,
-        }
-        mapper_bm_coarse = {
-            3: 0,
-            4: 0,
-            11: 1,
-            12: 1,
-            15: 2,
-            18: 2,
-            9: 2,
-            21: 2,
-            22: 3,
-            26: 4,
-            0: 255,
-            27: 255,
-            255: 255,
-        }
-        self.mapper_bm_fine = np.zeros(max(mapper_bm_fine.keys()) + 1, dtype=int)
-        self.mapper_bm_fine[list(mapper_bm_fine.keys())] = list(mapper_bm_fine.values())
-        self.mapper_bm_coarse = np.zeros(max(mapper_bm_coarse.keys()) + 1, dtype=int)
-        self.mapper_bm_coarse[list(mapper_bm_coarse.keys())] = list(
-            mapper_bm_coarse.values()
-        )
+        self.bm_mapper_fine = np.zeros(max(bm_mapper_fine.keys()) + 1, dtype=int)
+        self.bm_mapper_fine[list(bm_mapper_fine.keys())] = list(bm_mapper_fine.values())
+        self.bm_mapper_inter = np.zeros(max(bm_mapper_inter.keys()) + 1, dtype=int)
+        self.bm_mapper_inter[list(bm_mapper_inter.keys())] = list(bm_mapper_inter.values())
+        self.bm_mapper_coarse = np.zeros(max(bm_mapper_coarse.keys()) + 1, dtype=int)
+        self.bm_mapper_coarse[list(bm_mapper_coarse.keys())] = list(bm_mapper_coarse.values())
 
     def __len__(self):
         return self.num_row * self.num_col
@@ -124,9 +100,9 @@ class WeakSupervision_DS(Dataset):
         # WorldCover labels
         wc_tensor = np.full(self.wc.shape[2:], self.no_data_value, dtype=np.int64)
         wc_tensor[2:-2, 2:-2] = self.wc[row, col, 2:-2, 2:-2]
-        wc_fine = torch.from_numpy(self.wc_mapper_fine[hrlc_tensor])
-        wc_inter = torch.from_numpy(self.wc_mapper_inter[hrlc_tensor])
-        wc_coarse = torch.from_numpy(self.wc_mapper_coarse[hrlc_tensor])
+        wc_fine = torch.from_numpy(self.wc_mapper_fine[wc_tensor])
+        wc_inter = torch.from_numpy(self.wc_mapper_inter[wc_tensor])
+        wc_coarse = torch.from_numpy(self.wc_mapper_coarse[wc_tensor])
 
         # # Agreement Mask HRLC and WC on coarse level
         # agreement_mask = (hrlc_coarse == wc_coarse).long()
@@ -140,8 +116,9 @@ class WeakSupervision_DS(Dataset):
         # BioMass labels
         bm_tensor = np.full(self.bm.shape[2:], self.no_data_value, dtype=np.int64)
         bm_tensor[2:-2, 2:-2] = self.bm[row, col, 2:-2, 2:-2]
-        bm_fine = torch.from_numpy(self.mapper_bm_fine[bm_tensor])
-        bm_coarse = torch.from_numpy(self.mapper_bm_coarse[bm_tensor])
+        bm_fine = torch.from_numpy(self.bm_mapper_fine[bm_tensor])
+        bm_inter = torch.from_numpy(self.bm_mapper_inter[bm_tensor])
+        bm_coarse = torch.from_numpy(self.bm_mapper_coarse[bm_tensor])
 
         # OSM labels
         osm_tensor = np.full(self.osm.shape[2:], self.no_data_value, dtype=np.int64)
@@ -164,6 +141,7 @@ class WeakSupervision_DS(Dataset):
             "wc_inter": wc_inter,
             "wc_fine": wc_fine,
             "bm_coarse": bm_coarse,
+            "bm_inter": bm_inter,
             "bm_fine": bm_fine,
             "osm": osm_tensor,
             "canopy": canopy_tensor,
