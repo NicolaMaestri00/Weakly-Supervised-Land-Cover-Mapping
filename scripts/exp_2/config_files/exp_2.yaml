@@ -16,7 +16,7 @@ dataset:
   split_path: "/media/datapart/nicolamaestri/sahc/splits/22KGV/"
   patch_size: 9
   t_mat_diag: 0.05
-  batch_size: 96
+  batch_size: 64
   recreate_splits: False
   save_splits: True
   split_strategy: class_rndm
