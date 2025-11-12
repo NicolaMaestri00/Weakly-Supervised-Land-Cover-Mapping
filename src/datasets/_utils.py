@@ -50,6 +50,7 @@ def hierarchies_mapper_generator(
 def t_mat_generator(
     hrlc_n_classes: typing.Dict,
     wc_n_classes: typing.Dict,
+    bm_n_classes: typing.Dict,
     df: pd.DataFrame,
     diag_value: float = 0.05,
     non_zeros: float = 0.05,
@@ -103,6 +104,29 @@ def t_mat_generator(
         torch.as_tensor(TMm).cuda(),
     ]
 
+    # BioMass Transition Matrix
+    TMi = (
+        np.ones((bm_n_classes["coarse"], bm_n_classes["inter"]), dtype=np.float16)
+        * non_zeros
+    )
+    Tim = (
+        np.ones((bm_n_classes["inter"], bm_n_classes["fine"]), dtype=np.float16)
+        * non_zeros
+    )
+    TMm = (
+        np.ones((bm_n_classes["coarse"], bm_n_classes["fine"]), dtype=np.float16)
+        * non_zeros
+    )
+    Ts_BM = [
+        torch.as_tensor(TMi).cuda(),
+        torch.as_tensor(Tim).cuda(),
+        torch.as_tensor(TMm).cuda(),
+    ]
+
+    # Canopy Transition Matrix
+    TCH = np.ones((11, 1), dtype=np.float16) * non_zeros
+    Ts_CH = [torch.as_tensor(TCH).cuda()]
+
     # HRLC - WorldCover Alignment Matrix
     TCC = np.ones((hrlc_n_classes["coarse"], wc_n_classes["coarse"]), dtype=np.float16) * non_zeros
     TII = np.ones((hrlc_n_classes["inter"], wc_n_classes["inter"]), dtype=np.float16) * non_zeros
@@ -114,33 +138,18 @@ def t_mat_generator(
         torch.as_tensor(TFF).cuda(),
     ]
 
-    # BioMass Transition Matrix
-    TBMm = np.ones((5, 10), dtype=np.float16) * non_zeros
-    BM = np.array([0, 0, 1, 1, 2, 2, 2, 2, 3, 4])
-    fine = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
-    TBMm[BM, fine] = diag_value
+    # HRLC - BM Alignment Matrix
+    TCC = np.ones((hrlc_n_classes["coarse"], bm_n_classes["coarse"]), dtype=np.float16) * non_zeros
+    TII = np.ones((hrlc_n_classes["inter"], bm_n_classes["inter"]), dtype=np.float16) * non_zeros
+    TFF = np.ones((hrlc_n_classes["fine"], bm_n_classes["fine"]), dtype=np.float16) * non_zeros
 
-    TBM_2_inter = np.ones((5, 6), dtype=np.float16) * non_zeros
-    tbm = np.array([0, 1, 1, 2, 3, 4])
-    inter = np.array([0, 1, 2, 3, 4, 5])
-    TBM_2_inter[tbm, inter] = diag_value
-
-    TBM_2_fine = np.ones((10, 11), dtype=np.float16) * non_zeros
-    tbm = np.array([0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 9, 9])
-    fine = np.array([0, 1, 1, 5, 4, 4, 6, 1, 6, 7, 8, 9, 10])
-    TBM_2_fine[tbm, fine] = diag_value
-
-    Ts_BM = [
-        torch.as_tensor(TBMm).cuda(),
-        torch.as_tensor(TBM_2_inter).cuda(),
-        torch.as_tensor(TBM_2_fine).cuda(),
+    Ts_HRLC_BM = [
+        torch.as_tensor(TCC).cuda(),
+        torch.as_tensor(TII).cuda(),
+        torch.as_tensor(TFF).cuda(),
     ]
 
-    # Canopy Transition Matrix
-    TCH = np.ones((11, 1), dtype=np.float16) * non_zeros
-    Ts_CH = [torch.as_tensor(TCH).cuda()]
-
-    return Ts_HRLC, Ts_WC, Ts_HRLC_WC, Ts_BM, Ts_CH
+    return Ts_HRLC, Ts_WC, Ts_BM, Ts_CH, Ts_HRLC_WC, Ts_HRLC_BM
 
 
 def class_wise_split(
