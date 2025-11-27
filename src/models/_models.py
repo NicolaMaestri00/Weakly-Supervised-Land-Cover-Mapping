@@ -1518,6 +1518,7 @@ class Exp_Model_Canopy(pl.LightningModule):
         self.jsd_loss = losses.JSD_Loss()
         self.jsd_loss_transition = losses.JSD_loss_test_1()
         self.canopy_loss = torch.nn.MSELoss()
+        self.canopy_mae = torch.nn.L1Loss()
         self.ce_weights = {
             "hrlc_coarse": self.hparams.ce_weights[0],
             "hrlc_inter": self.hparams.ce_weights[1],
@@ -1558,15 +1559,18 @@ class Exp_Model_Canopy(pl.LightningModule):
             "bm_coarse": train_batch["bm_coarse"],
             "bm_inter": train_batch["bm_inter"],
             "bm_fine": train_batch["bm_fine"],
-            "ch": train_batch["canopy"],
+            "ch": train_batch["canopy"].unsqueeze(1),
         }
         y = self.model(x)
+        ch_mask = tar["ch"] != -1
 
         # Loss calculation
         loss = sum(
             self.loss(y[k], tar[k]) * w for k, w in self.ce_weights.items() if w != 0
         )
-        loss += self.canopy_loss(y["ch"], tar["ch"])  # Canopy height loss
+        loss += self.canopy_loss(
+            y["ch"][ch_mask], tar["ch"][ch_mask]
+        )  # Canopy height loss
         hrlc_consensus_pred = {}
         wc_consensus_pred = {}
         bm_consensus_pred = {}
@@ -1603,15 +1607,20 @@ class Exp_Model_Canopy(pl.LightningModule):
             "bm_coarse": val_batch["bm_coarse"],
             "bm_inter": val_batch["bm_inter"],
             "bm_fine": val_batch["bm_fine"],
-            "ch": val_batch["canopy"],
+            "ch": val_batch["canopy"].unsqueeze(1),
         }
         y = self.model(x)
+        ch_mask = tar["ch"] != -1
 
         # Loss calculation
         loss = sum(
             self.loss(y[k], tar[k]) * w for k, w in self.ce_weights.items() if w != 0
         )
-        loss += self.canopy_loss(y["ch"], tar["ch"])  # Canopy height loss
+        loss += self.canopy_loss(
+            y["ch"][ch_mask], tar["ch"][ch_mask]
+        )  # Canopy height loss
+        ch_mae = self.canopy_mae(y["ch"][ch_mask], tar["ch"][ch_mask])
+        self.log("val_mae", ch_mae, on_step=False, on_epoch=True)
         hrlc_consensus_pred = {}
         wc_consensus_pred = {}
         bm_consensus_pred = {}
@@ -1648,15 +1657,20 @@ class Exp_Model_Canopy(pl.LightningModule):
             "bm_coarse": test_batch["bm_coarse"],
             "bm_inter": test_batch["bm_inter"],
             "bm_fine": test_batch["bm_fine"],
-            "ch": test_batch["canopy"],
+            "ch": test_batch["canopy"].unsqueeze(1),
         }
         y = self.model(x)
+        ch_mask = tar["ch"] != -1
 
         # Loss calculation
         loss = sum(
             self.loss(y[k], tar[k]) * w for k, w in self.ce_weights.items() if w != 0
         )
-        loss += self.canopy_loss(y["ch"], tar["ch"])  # Canopy height loss
+        loss = self.canopy_loss(
+            y["ch"][ch_mask], tar["ch"][ch_mask]
+        )  # Canopy height loss
+        ch_mae = self.canopy_mae(y["ch"][ch_mask], tar["ch"][ch_mask])
+        self.log("val_mae", ch_mae, on_step=False, on_epoch=True)
         hrlc_consensus_pred = {}
         wc_consensus_pred = {}
         bm_consensus_pred = {}
@@ -2098,6 +2112,32 @@ class Exp_Model_Canopy(pl.LightningModule):
             align_hrlc_fine_penalty + align_wc_fine_penalty + align_bm_fine_penalty
         ) / 3
 
+        # Canopy Alignment
+        # Get alignment matrices
+        hrlc_pred = torch.softmax(y["hrlc_fine"], dim=1)
+        hrlc_ch_pred = torch.nn.functional.conv2d(
+            hrlc_pred.double(),
+            torch.exp(self.model.ch_align_matrices[0]).view(1, 11, 1, 1),
+        )
+
+        wc_pred = torch.softmax(y["wc_fine"], dim=1)
+        wc_ch_pred = torch.nn.functional.conv2d(
+            wc_pred.double(),
+            torch.exp(self.model.ch_align_matrices[1]).view(1, 8, 1, 1),
+        )
+
+        bm_pred = torch.softmax(y["bm_fine"], dim=1)
+        bm_ch_pred = torch.nn.functional.conv2d(
+            bm_pred.double(),
+            torch.exp(self.model.ch_align_matrices[2]).view(1, 10, 1, 1),
+        )
+
+        ch_loss = (
+            self.canopy_loss(hrlc_ch_pred, y["ch"].double())
+            + self.canopy_loss(wc_ch_pred, y["ch"].double())
+            + self.canopy_loss(bm_ch_pred, y["ch"].double())
+        ) / 3
+
         penalty = (
             hrlc_penalty
             + wc_penalty
@@ -2105,6 +2145,7 @@ class Exp_Model_Canopy(pl.LightningModule):
             + align_penalty_coarse
             + align_penalty_inter
             + align_penalty_fine
-        ) / 6
+            + ch_loss
+        ) / 7
 
         return (penalty, hrlc_consensus, wc_consensus, bm_consensus)

@@ -1,7 +1,7 @@
 log_dir: /home/nicolamaestri/code/thesis_github/scripts/exp/logs/
 log_level: info
 experiment_name: 22KGV_EXP_CANOPY
-run_name: 22KGV_canopy
+run_name: 22KGV_canopy_new_1
 
 seed: [42]
 
@@ -49,7 +49,7 @@ trainer:
   target_metric: val_hrlc_fine_f1
   mode: max
   ray_epochs: 12
-  final_epochs: 20
+  final_epochs: 50
 
 mlflow_config:
   mlflow_auth_path: /home/nicolamaestri/mlflow_authentication.yaml

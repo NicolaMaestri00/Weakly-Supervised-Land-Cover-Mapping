@@ -514,9 +514,9 @@ class Exp_backbone(nn.Module):
         # CH Alignment Matrices
         self.ch_align_matrices = torch.nn.ParameterList(
             [
-                torch.nn.Parameter(ch_align_matrices[0].double().log()),
-                torch.nn.Parameter(ch_align_matrices[1].double().log()),
-                torch.nn.Parameter(ch_align_matrices[2].double().log()),
+                torch.nn.Parameter(ch_align_matrices[0].double()),
+                torch.nn.Parameter(ch_align_matrices[1].double()),
+                torch.nn.Parameter(ch_align_matrices[2].double()),
             ]
         )
 
