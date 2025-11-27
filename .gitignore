@@ -18,3 +18,4 @@ checkpoints/
 # Temporary files
 tmp/
 images/
+results/
