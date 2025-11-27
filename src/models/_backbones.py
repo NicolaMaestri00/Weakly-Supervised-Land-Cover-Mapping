@@ -315,7 +315,14 @@ class Exp_2_backbone(nn.Module):
         wc_inter = self.head_wc_inter(x)
         wc_coarse = self.head_wc_coarse(x)
 
-        return {"hrlc_coarse": hrlc_coarse, "hrlc_inter": hrlc_inter, "hrlc_fine": hrlc_fine, "wc_coarse": wc_coarse, "wc_inter": wc_inter, "wc_fine": wc_fine}
+        return {
+            "hrlc_coarse": hrlc_coarse,
+            "hrlc_inter": hrlc_inter,
+            "hrlc_fine": hrlc_fine,
+            "wc_coarse": wc_coarse,
+            "wc_inter": wc_inter,
+            "wc_fine": wc_fine,
+        }
 
 
 class Exp_backbone(nn.Module):
@@ -347,7 +354,6 @@ class Exp_backbone(nn.Module):
         drop_path_rate: float = 0.1,
         norm_layer=nn.LayerNorm,
         patch_size: int = 9,
-
     ):
         super(Exp_backbone, self).__init__()
 
@@ -446,15 +452,9 @@ class Exp_backbone(nn.Module):
         self.head_ch = nn.Sequential(
             nn.Conv2d(
                 self.embed_dim * self.num_in_frames,
-                self.embed_dim,
-                kernel_size=1,
-            ),
-            nn.LeakyReLU(),
-            nn.Conv2d(
-                self.embed_dim,
                 1,
                 kernel_size=1,
-            ),
+            )
         )
 
         # HRLC Transition Matrices
@@ -575,5 +575,15 @@ class Exp_backbone(nn.Module):
         # CH Prediction
         ch = self.head_ch(x)
 
-        return {"hrlc_coarse": hrlc_coarse, "hrlc_inter": hrlc_inter, "hrlc_fine": hrlc_fine, "wc_coarse": wc_coarse, "wc_inter": wc_inter, "wc_fine": wc_fine, "bm_coarse": bm_coarse, "bm_inter": bm_inter, "bm_fine": bm_fine, "ch": ch}
-
+        return {
+            "hrlc_coarse": hrlc_coarse,
+            "hrlc_inter": hrlc_inter,
+            "hrlc_fine": hrlc_fine,
+            "wc_coarse": wc_coarse,
+            "wc_inter": wc_inter,
+            "wc_fine": wc_fine,
+            "bm_coarse": bm_coarse,
+            "bm_inter": bm_inter,
+            "bm_fine": bm_fine,
+            "ch": ch,
+        }
