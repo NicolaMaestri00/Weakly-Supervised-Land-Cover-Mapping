@@ -48,25 +48,41 @@ class WeakSupervision_DS(Dataset):
         bm_mapper_coarse[self.no_data_value] = 255
 
         self.hrlc_mapper_fine = np.zeros(max(hrlc_mapper_fine.keys()) + 1, dtype=int)
-        self.hrlc_mapper_fine[list(hrlc_mapper_fine.keys())] = list(hrlc_mapper_fine.values())
+        self.hrlc_mapper_fine[list(hrlc_mapper_fine.keys())] = list(
+            hrlc_mapper_fine.values()
+        )
         self.hrlc_mapper_inter = np.zeros(max(hrlc_mapper_inter.keys()) + 1, dtype=int)
-        self.hrlc_mapper_inter[list(hrlc_mapper_inter.keys())] = list(hrlc_mapper_inter.values())
-        self.hrlc_mapper_coarse = np.zeros(max(hrlc_mapper_coarse.keys()) + 1, dtype=int)
-        self.hrlc_mapper_coarse[list(hrlc_mapper_coarse.keys())] = list(hrlc_mapper_coarse.values())
+        self.hrlc_mapper_inter[list(hrlc_mapper_inter.keys())] = list(
+            hrlc_mapper_inter.values()
+        )
+        self.hrlc_mapper_coarse = np.zeros(
+            max(hrlc_mapper_coarse.keys()) + 1, dtype=int
+        )
+        self.hrlc_mapper_coarse[list(hrlc_mapper_coarse.keys())] = list(
+            hrlc_mapper_coarse.values()
+        )
 
         self.wc_mapper_fine = np.zeros(max(wc_mapper_fine.keys()) + 1, dtype=int)
         self.wc_mapper_fine[list(wc_mapper_fine.keys())] = list(wc_mapper_fine.values())
         self.wc_mapper_inter = np.zeros(max(wc_mapper_inter.keys()) + 1, dtype=int)
-        self.wc_mapper_inter[list(wc_mapper_inter.keys())] = list(wc_mapper_inter.values())
+        self.wc_mapper_inter[list(wc_mapper_inter.keys())] = list(
+            wc_mapper_inter.values()
+        )
         self.wc_mapper_coarse = np.zeros(max(wc_mapper_coarse.keys()) + 1, dtype=int)
-        self.wc_mapper_coarse[list(wc_mapper_coarse.keys())] = list(wc_mapper_coarse.values())
+        self.wc_mapper_coarse[list(wc_mapper_coarse.keys())] = list(
+            wc_mapper_coarse.values()
+        )
 
         self.bm_mapper_fine = np.zeros(max(bm_mapper_fine.keys()) + 1, dtype=int)
         self.bm_mapper_fine[list(bm_mapper_fine.keys())] = list(bm_mapper_fine.values())
         self.bm_mapper_inter = np.zeros(max(bm_mapper_inter.keys()) + 1, dtype=int)
-        self.bm_mapper_inter[list(bm_mapper_inter.keys())] = list(bm_mapper_inter.values())
+        self.bm_mapper_inter[list(bm_mapper_inter.keys())] = list(
+            bm_mapper_inter.values()
+        )
         self.bm_mapper_coarse = np.zeros(max(bm_mapper_coarse.keys()) + 1, dtype=int)
-        self.bm_mapper_coarse[list(bm_mapper_coarse.keys())] = list(bm_mapper_coarse.values())
+        self.bm_mapper_coarse[list(bm_mapper_coarse.keys())] = list(
+            bm_mapper_coarse.values()
+        )
 
     def __len__(self):
         return self.num_row * self.num_col

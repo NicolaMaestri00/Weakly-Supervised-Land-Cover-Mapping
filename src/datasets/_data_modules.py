@@ -100,21 +100,48 @@ class WeakSupervision_DM(pl.LightningDataModule):
 
         # Load WorldCover legend (mappers, class names, number of classes)
         self.wc_class_names = {
-            'coarse': np.array(["Woody vegetated areas", "Herbaceous vegetated areas", "Non vegetated"], dtype=object),
-            'inter': np.array(["Tree cover broadleaf", "Shrubs", "Semi-natural vegetated areas", "Managed vegetated areas", "Terrestrial non-vegetated", "Open water"], dtype=object),
-            'fine': np.array(["Tree cover", "Shrubland", "Grassland", "Herbaceous wetland", "Cropland", "Built-up", "Bare areas", "Permanent water bodies"], dtype=object),
+            "coarse": np.array(
+                [
+                    "Woody vegetated areas",
+                    "Herbaceous vegetated areas",
+                    "Non vegetated",
+                ],
+                dtype=object,
+            ),
+            "inter": np.array(
+                [
+                    "Tree cover broadleaf",
+                    "Shrubs",
+                    "Semi-natural vegetated areas",
+                    "Managed vegetated areas",
+                    "Terrestrial non-vegetated",
+                    "Open water",
+                ],
+                dtype=object,
+            ),
+            "fine": np.array(
+                [
+                    "Tree cover",
+                    "Shrubland",
+                    "Grassland",
+                    "Herbaceous wetland",
+                    "Cropland",
+                    "Bare areas",
+                    "Built-up",
+                    "Permanent water bodies",
+                ],
+                dtype=object,
+            ),
         }
-        self.wc_n_classes = {
-            'coarse': 3,
-            'inter': 6,
-            'fine': 8
-        }
-        self.wc_df = pd.DataFrame({
-            'original': [10, 20, 30, 90, 40, 50, 60, 80],
-            'LEVEL_1': [ 0, 0, 1, 1, 1, 2, 2, 2],
-            'LEVEL_2': [ 0, 1, 2, 2, 3, 4, 4, 5],
-            'LEVEL_3': [ 0, 1, 2, 3, 4, 5, 6, 7]
-        })
+        self.wc_n_classes = {"coarse": 3, "inter": 6, "fine": 8}
+        self.wc_df = pd.DataFrame(
+            {
+                "original": [10, 20, 30, 90, 40, 60, 50, 80],
+                "LEVEL_1": [0, 0, 1, 1, 1, 2, 2, 2],
+                "LEVEL_2": [0, 1, 2, 2, 3, 4, 4, 5],
+                "LEVEL_3": [0, 1, 2, 3, 4, 5, 6, 7],
+            }
+        )
 
         self.wc_mapper_fine = {
             fine: int(self.wc_df[self.wc_df["original"] == fine]["LEVEL_3"].iloc[0])
@@ -131,21 +158,50 @@ class WeakSupervision_DM(pl.LightningDataModule):
 
         # Load MapBiomass legend (mappers, class names, number of classes)
         self.bm_class_names = {
-            'coarse': np.array(["Woody vegetated areas", "Herbaceous vegetated areas", "Non vegetated"], dtype=object),
-            'inter': np.array(["Tree cover broadleaf", "Shrubs", "Semi-natural vegetated areas", "Managed vegetated areas", "Terrestrial non-vegetated", "Open water"], dtype=object),
-            'fine': np.array(["Forest Formation", "Savanna Formation", "Wetland", "Grassland", "Pasture", "Agriculture", "Forest Plantation", "Mosaic of Uses", "Non vegetated area", "Water"], dtype=object),
+            "coarse": np.array(
+                [
+                    "Woody vegetated areas",
+                    "Herbaceous vegetated areas",
+                    "Non vegetated",
+                ],
+                dtype=object,
+            ),
+            "inter": np.array(
+                [
+                    "Tree cover broadleaf",
+                    "Shrubs",
+                    "Semi-natural vegetated areas",
+                    "Managed vegetated areas",
+                    "Terrestrial non-vegetated",
+                    "Open water",
+                ],
+                dtype=object,
+            ),
+            "fine": np.array(
+                [
+                    "Forest Formation",
+                    "Savanna Formation",
+                    "Wetland",
+                    "Grassland",
+                    "Pasture",
+                    "Agriculture",
+                    "Forest Plantation",
+                    "Mosaic of Uses",
+                    "Non vegetated area",
+                    "Water",
+                ],
+                dtype=object,
+            ),
         }
-        self.bm_n_classes = {
-            'coarse': 3,
-            'inter': 6,
-            'fine': 10
-        }
-        self.bm_df = pd.DataFrame({
-            'original': [3, 9, 4, 11, 12, 15, 18, 21, 22, 26],
-            'LEVEL_1': [ 0, 0, 0, 1, 1, 1, 1, 1, 2, 2],
-            'LEVEL_2': [ 0, 0, 1, 2, 2, 3, 3, 3, 4, 5],
-            'LEVEL_3': [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-        })
+        self.bm_n_classes = {"coarse": 3, "inter": 6, "fine": 10}
+        self.bm_df = pd.DataFrame(
+            {
+                "original": [3, 9, 4, 11, 12, 15, 18, 21, 22, 26],
+                "LEVEL_1": [0, 0, 0, 1, 1, 1, 1, 1, 2, 2],
+                "LEVEL_2": [0, 0, 1, 2, 2, 3, 3, 3, 4, 5],
+                "LEVEL_3": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+            }
+        )
 
         self.bm_mapper_fine = {
             fine: int(self.bm_df[self.bm_df["original"] == fine]["LEVEL_3"].iloc[0])
@@ -161,7 +217,15 @@ class WeakSupervision_DM(pl.LightningDataModule):
         }
 
         # Create transition matrices between coarse, inter and fine classes
-        self.Ts_HRLC, self.Ts_WC, self.Ts_BM, self.A_HRLC_WC, self.A_HRLC_BM, self.A_WC_BM, self.A_CH = datasets.t_mat_generator(
+        (
+            self.Ts_HRLC,
+            self.Ts_WC,
+            self.Ts_BM,
+            self.A_HRLC_WC,
+            self.A_HRLC_BM,
+            self.A_WC_BM,
+            self.A_CH,
+        ) = datasets.t_mat_generator(
             self.hrlc_n_classes,
             self.wc_n_classes,
             self.bm_n_classes,
@@ -257,7 +321,7 @@ class WeakSupervision_DM(pl.LightningDataModule):
 
         # OSM Ground Truth
         with rio.open(self.dir["osm"]) as ds:
-            self.osm_img = ds.read(1)
+            self.osm_img = ds.read(1, out_dtype="uint8")
         self.osm_windows = np.squeeze(
             skimage.util.view_as_windows(
                 self.osm_img,
@@ -287,8 +351,8 @@ class WeakSupervision_DM(pl.LightningDataModule):
 
         # WorldCover Ground Truth
         with rio.open(self.dir["wc"]) as ds:
-            self.wc_img = ds.read(1)
-            self.wc_img[self.osm_img == 1] = 60
+            self.wc_img = ds.read(1, out_dtype="uint8")
+            self.wc_img[self.osm_img == 1] = 50
         self.wc_windows = np.squeeze(
             skimage.util.view_as_windows(
                 self.wc_img,
@@ -307,7 +371,7 @@ class WeakSupervision_DM(pl.LightningDataModule):
             self.bm_img[np.isin(self.bm_img, [23, 24, 30, 25])] = 22
             self.bm_img[np.isin(self.bm_img, [31, 33])] = 26
             self.bm_img[np.isin(self.bm_img, [0, 27])] = 255
-            self.wc_img[self.osm_img == 1] = 22
+            self.bm_img[self.osm_img == 1] = 22
         self.bm_windows = np.squeeze(
             skimage.util.view_as_windows(
                 self.bm_img,
