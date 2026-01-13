@@ -20,12 +20,11 @@ import scripting
 import utils
 
 
-def exp_train(
+def exp_4_train(
     override_seed: int = 0,
     **kwargs,
 ) -> None:
-    """Experiment 0: Training function."""
-
+    """Experiment 4: Training function."""
     # Reproducibility
     logging.info("=" * 60)
     logging.info("REPRODUCIBILITY")
@@ -147,8 +146,8 @@ def exp_train(
         trainer.logger.experiment.finish()
 
 
-def exp_main(**kwargs) -> None:
-    """Experiment 0: Main function."""
+def exp_4_main(**kwargs) -> None:
+    """Experiment 4: Main function."""
 
     # Set seed for reproducibility
     pl.seed_everything(kwargs["seed"][0])
@@ -160,11 +159,11 @@ def exp_main(**kwargs) -> None:
 
     # Launch training with each seed
     for final_seed in kwargs["seed"]:
-        exp_train(**kwargs, override_seed=final_seed)
+        exp_4_train(**kwargs, override_seed=final_seed)
 
 
 if __name__ == "__main__":
     scripting.main_wrapper(
         "Meta-parameters tuning",
-        exp_main,
+        exp_4_main,
     )

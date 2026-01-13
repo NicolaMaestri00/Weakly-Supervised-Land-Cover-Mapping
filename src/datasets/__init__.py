@@ -4,7 +4,8 @@ from ._utils import hierarchies_mapper_generator, t_mat_generator, class_wise_sp
 
 
 __all__ = [
-    "WeakSupervision_DS" "WeakSupervision_DM",
+    "WeakSupervision_DS",
+    "WeakSupervision_DM",
     "hierarchies_mapper_generator",
     "t_mat_generator",
     "class_wise_split",

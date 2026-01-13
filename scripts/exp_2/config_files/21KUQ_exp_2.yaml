@@ -1,6 +1,6 @@
 log_dir: /home/nicolamaestri/code/thesis_github/scripts/exp_2/logs/
 log_level: info
-experiment_name: 21KUQ_Esperimento_2
+experiment_name: 21KUQ_EXP_CANOPY
 run_name: 21KUQ_hrlc_wc
 
 seed: [42]

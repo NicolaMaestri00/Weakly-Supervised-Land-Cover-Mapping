@@ -1,0 +1,55 @@
+log_dir: /home/nicolamaestri/code/thesis_github/scripts/exp_10/logs/
+log_level: info
+experiment_name: EXPERIMENT_21KUQ_2
+run_name: 21KUQ_hrlc_consensus
+
+seed: [42, 4, 12]
+
+dataset:
+  s2_path: "/mnt/ws_share/SAHC/21KUQ/composites"
+  hrlc_path: "/media/datapart/nicolamaestri/sahc/21KUQ/21KUQ_gt.tif"
+  wc_path: "/media/datapart/nicolamaestri/sahc/21KUQ/21KUQ_WC20.tif"
+  bm_path: "/media/datapart/nicolamaestri/sahc/21KUQ/21KUQ_MBM19.tif"
+  osm_path: "/media/datapart/nicolamaestri/sahc/21KUQ/21KUQ_osm_19.tif"
+  canopy_path: "/media/datapart/nicolamaestri/sahc/21KUQ/21KUQ_canopy_height_new.tif"
+  mapper_path: "/mnt/ws_share/SAHC/21KUQ/21KUQ.csv"
+  split_path: "/media/datapart/nicolamaestri/sahc/splits/21KUQ/"
+  patch_size: 9
+  t_mat_diag: 0.05
+  batch_size: 96
+  recreate_splits: False
+  save_splits: False
+  split_strategy: class_rndm
+  split_ratio: [0.5, 0.25, 0.25]
+  subd_strat: undersample
+  max_sample_class: 3000
+
+model:
+  lr: 0.0005
+  weight_decay: 0.000001
+  ce_weights: [0.2, 0.3, 0.5]
+  consensus: True
+  consensus_weight: 0.5
+  swinbackbone:
+    in_chans: 12
+    embed_dim: 96
+    depths: [2, 2, 2] 
+    num_heads: [8, 8, 8]
+    num_frames: 12
+    # window_sizes: [(5, 5), (5, 5), (5, 5)]
+    mlp_ratio: 2.0
+    qkv_bias: True
+    # qk_scale: None
+    drop_rate: 0.0
+    attn_drop_rate: 0.0
+    drop_path_rate: 0.1
+    # norm_layer: torch.nn.LayerNorm
+
+trainer:
+  target_metric: val_hrlc_fine_f1
+  mode: max
+  ray_epochs: 12
+  final_epochs: 70
+
+mlflow_config:
+  mlflow_auth_path: /home/nicolamaestri/mlflow_authentication.yaml

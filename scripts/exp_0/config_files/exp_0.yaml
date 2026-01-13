@@ -25,7 +25,7 @@ dataset:
 model:
   lr: 0.001
   weight_decay: 0.000001
-  ce_weights: [0.2, 0.3, 0.4]
+  ce_weights: [0.2, 0.3, 0.5]
   consensus: True
   consensus_weight: 0.5
   swinbackbone:

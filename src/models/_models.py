@@ -11,13 +11,13 @@ import torch.nn.functional as F
 import losses
 import utils
 from models._backbones import (
-    Exp_0_backbone,
+    Exp_1_backbone,
     Exp_2_backbone,
     Exp_backbone,
 )
 
 
-class Exp_0_Model(pl.LightningModule):
+class Exp_1_Model(pl.LightningModule):
     """Experiment 0 Model"""
 
     def __init__(
@@ -34,7 +34,7 @@ class Exp_0_Model(pl.LightningModule):
         batch_size: int = 128,
         **kwargs,
     ):
-        super(Exp_0_Model, self).__init__()
+        super(Exp_1_Model, self).__init__()
         self.save_hyperparameters()
 
         # Confusion matrices
@@ -62,7 +62,7 @@ class Exp_0_Model(pl.LightningModule):
         }
 
         # Model
-        self.model = Exp_0_backbone(
+        self.model = Exp_1_backbone(
             hrlc_num_classes=self.hparams.hrlc_num_classes,
             norm_layer=torch.nn.LayerNorm,
             hrlc_trans_matrices=self.hparams.hrlc_trans_matrices,
@@ -1666,11 +1666,11 @@ class Exp_Model_Canopy(pl.LightningModule):
         loss = sum(
             self.loss(y[k], tar[k]) * w for k, w in self.ce_weights.items() if w != 0
         )
-        loss = self.canopy_loss(
+        loss += self.canopy_loss(
             y["ch"][ch_mask], tar["ch"][ch_mask]
         )  # Canopy height loss
         ch_mae = self.canopy_mae(y["ch"][ch_mask], tar["ch"][ch_mask])
-        self.log("val_mae", ch_mae, on_step=False, on_epoch=True)
+        self.log("test_mae", ch_mae, on_step=False, on_epoch=True)
         hrlc_consensus_pred = {}
         wc_consensus_pred = {}
         bm_consensus_pred = {}

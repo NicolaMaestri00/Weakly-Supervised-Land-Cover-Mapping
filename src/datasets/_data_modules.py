@@ -249,13 +249,13 @@ class WeakSupervision_DM(pl.LightningDataModule):
                 val_split: typing.Sequence[int] = np.load(
                     os.path.join(self.splits["path"], "val.npy")
                 )
-                test_split: typing.Sequence[int] = np.load(
-                    os.path.join(self.splits["path"], "test.npy")
-                )
-                # test_split: typing.Sequence[int] = np.setdiff1d(  # type:ignore
-                #     np.arange(self.gt_windows.shape[0] * self.gt_windows.shape[1]),
-                #     np.union1d(train_split, val_split),
+                # test_split: typing.Sequence[int] = np.load(
+                #     os.path.join(self.splits["path"], "test.npy")
                 # )
+                test_split: typing.Sequence[int] = np.setdiff1d(  # type:ignore
+                    np.arange(self.hrlc_windows.shape[0] * self.hrlc_windows.shape[1]),
+                    np.union1d(train_split, val_split),
+                )
             self.load_s2_ts()
             self.ds = datasets.WeakSupervision_DS(
                 data_windows=self.ts_windows,

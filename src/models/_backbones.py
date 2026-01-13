@@ -10,7 +10,7 @@ from timm.layers.weight_init import trunc_normal_
 from models._swin_layers import InputProjection, SwinEncoderLayer
 
 
-class Exp_0_backbone(nn.Module):
+class Exp_1_backbone(nn.Module):
     """Swin Transformer Backbone for Experinment 0 and 1."""
 
     def __init__(
@@ -32,7 +32,7 @@ class Exp_0_backbone(nn.Module):
         patch_size: int = 9,
         hrlc_trans_matrices: list = [None, None, None],
     ):
-        super(Exp_0_backbone, self).__init__()
+        super(Exp_1_backbone, self).__init__()
 
         self.num_enc_layers = len(depths)
         self.scale = 1  # 2 ** (self.num_enc_layers - 1)
