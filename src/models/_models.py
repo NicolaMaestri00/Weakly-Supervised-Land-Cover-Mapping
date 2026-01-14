@@ -2138,6 +2138,8 @@ class Exp_Model_Canopy(pl.LightningModule):
             + self.canopy_loss(bm_ch_pred, y["ch"].double())
         ) / 3
 
+        self.log("ch_consensus_loss", ch_loss, on_step=False, on_epoch=True)
+
         penalty = (
             hrlc_penalty
             + wc_penalty

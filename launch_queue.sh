@@ -13,5 +13,5 @@ script_name=$(basename "$1")
 config_path="$2"
 
 # Restart Docker container and execute the script with config
-docker restart hrlc_thesis_$USER
-docker exec hrlc_thesis_$USER bash -c "cd $script_dir && python $script_name --conf $config_path"
+docker restart nm_github_thesis_$USER
+docker exec nm_github_thesis_$USER bash -c "cd $script_dir && python $script_name --conf $config_path"
