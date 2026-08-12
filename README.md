@@ -1,5 +1,8 @@
 # 🗺️ High Resolution Land Cover Mapping
 
+[Tile 21KUQ - Paraguay](http://localhost:5174/)
+
+[Tile 22KGV - Brazil](http://localhost:5173/)
 
 ## Organizzazione repository
 
